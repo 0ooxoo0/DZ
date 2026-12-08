@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="1" author="student">
+        <comment>Таблицы для динамических правил рекомендаций</comment>
+
+        <createTable tableName="dynamic_rule">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="product_name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="product_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="product_text" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="dynamic_rule_query">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="rule_id" type="UUID">
+                <constraints nullable="false"
+                             foreignKeyName="fk_rule_query_rule"
+                             references="dynamic_rule(id)"
+                             deleteCascade="true"/>
+            </column>
+            <column name="query_type" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="negate" type="BOOLEAN">
+                <constraints nullable="false"/>
+            </column>
+            <column name="query_order" type="INT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="dynamic_rule_query_argument">
+            <column name="query_id" type="UUID">
+                <constraints nullable="false"
+                             foreignKeyName="fk_query_argument_query"
+                             references="dynamic_rule_query(id)"
+                             deleteCascade="true"/>
+            </column>
+            <column name="argument_order" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="argument_value" type="VARCHAR(1000)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addPrimaryKey tableName="dynamic_rule_query_argument"
+                       columnNames="query_id, argument_order"
+                       constraintName="pk_rule_query_argument"/>
+    </changeSet>
+</databaseChangeLog>
