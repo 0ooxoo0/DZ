@@ -63,4 +63,22 @@
                        columnNames="query_id, argument_order"
                        constraintName="pk_rule_query_argument"/>
     </changeSet>
+
+    <changeSet id="2" author="dmitriy">
+        <!-- счётчик срабатываний динамического правила: одна запись на правило -->
+        <createTable tableName="rule_statistic">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" primaryKeyName="pk_rule_statistic" nullable="false"/>
+            </column>
+            <column name="rule_id" type="UUID">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uk_rule_statistic_rule"
+                             foreignKeyName="fk_rule_statistic_rule"
+                             references="dynamic_rule(id)"
+                             deleteCascade="true"/>
+            </column>
+            <column name="trigger_count" type="BIGINT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
 </databaseChangeLog>

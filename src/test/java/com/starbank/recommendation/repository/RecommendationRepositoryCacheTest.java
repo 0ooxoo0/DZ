@@ -72,4 +72,17 @@ class RecommendationRepositoryCacheTest {
         verify(jdbcTemplate, times(1))
                 .queryForObject(anyString(), eq(BigDecimal.class), any(), any(), any());
     }
+
+    @Test
+    void clearCachesForcesNewQuery() {
+        when(jdbcTemplate.queryForObject(anyString(), eq(Long.class), any(), any()))
+                .thenReturn(1L);
+
+        repository.countTransactions(USER_ID, ProductType.DEBIT);
+        repository.clearCaches();
+        repository.countTransactions(USER_ID, ProductType.DEBIT);
+
+        verify(jdbcTemplate, times(2))
+                .queryForObject(anyString(), eq(Long.class), any(), any());
+    }
 }

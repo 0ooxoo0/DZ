@@ -13,7 +13,7 @@ import java.time.Duration;
 import java.util.UUID;
 
 /**
- * Доступ к выданной банком БД. Используется только {@link JdbcTemplate}.
+ * Доступ к выданной банком базе. Используется только {@link JdbcTemplate}.
  * <p>
  * Все правила рекомендаций сводятся к трём запросам, которые различаются только параметрами:
  * количество операций пользователя по продуктам заданного типа, наличие хотя бы одной такой
@@ -92,6 +92,15 @@ public class RecommendationRepository {
                 SUM_BY_PRODUCT_TYPE_AND_TRANSACTION_TYPE, BigDecimal.class,
                 k.userId(), k.productType().name(), k.transactionType().name()));
         return sum != null ? sum : BigDecimal.ZERO;
+    }
+
+    /**
+     * Очищает все кеши рекомендаций: следующий запрос снова пойдёт в базу.
+     */
+    public void clearCaches() {
+        productExistenceCache.invalidateAll();
+        transactionCountCache.invalidateAll();
+        transactionSumCache.invalidateAll();
     }
 
     /** Составной ключ кешей, зависящих от пользователя и типа продукта. */

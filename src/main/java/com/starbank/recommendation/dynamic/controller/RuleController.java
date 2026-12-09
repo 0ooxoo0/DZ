@@ -4,7 +4,9 @@ package com.starbank.recommendation.dynamic.controller;
 import com.starbank.recommendation.dynamic.dto.DynamicRuleListResponse;
 import com.starbank.recommendation.dynamic.dto.DynamicRuleRequest;
 import com.starbank.recommendation.dynamic.dto.DynamicRuleResponse;
+import com.starbank.recommendation.dynamic.dto.RuleStatsResponse;
 import com.starbank.recommendation.dynamic.service.DynamicRuleService;
+import com.starbank.recommendation.dynamic.service.RuleStatisticService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,9 +26,11 @@ import java.util.UUID;
 public class RuleController {
 
     private final DynamicRuleService ruleService;
+    private final RuleStatisticService statisticService;
 
-    public RuleController(DynamicRuleService ruleService) {
+    public RuleController(DynamicRuleService ruleService, RuleStatisticService statisticService) {
         this.ruleService = ruleService;
+        this.statisticService = statisticService;
     }
 
     @PostMapping
@@ -37,6 +41,15 @@ public class RuleController {
     @GetMapping
     public DynamicRuleListResponse findAll() {
         return new DynamicRuleListResponse(ruleService.findAll());
+    }
+
+    /**
+     * Статистика срабатываний по всем правилам. Правила без срабатываний
+     * возвращаются со значением 0.
+     */
+    @GetMapping("/stats")
+    public RuleStatsResponse getStatistics() {
+        return statisticService.getStatistics();
     }
 
     @DeleteMapping("/{id}")
