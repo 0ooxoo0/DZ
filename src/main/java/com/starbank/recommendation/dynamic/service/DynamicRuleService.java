@@ -6,9 +6,11 @@ import com.starbank.recommendation.dynamic.dto.DynamicRuleRequest;
 import com.starbank.recommendation.dynamic.dto.DynamicRuleResponse;
 import com.starbank.recommendation.dynamic.entity.DynamicRule;
 import com.starbank.recommendation.dynamic.entity.DynamicRuleQuery;
+import com.starbank.recommendation.dynamic.entity.RuleStatistic;
 import com.starbank.recommendation.dynamic.exception.RuleNotFoundException;
 import com.starbank.recommendation.dynamic.query.QueryType;
 import com.starbank.recommendation.dynamic.repository.DynamicRuleRepository;
+import com.starbank.recommendation.dynamic.repository.RuleStatisticRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,23 +20,36 @@ import java.util.UUID;
 
 /**
  * Сохранение, удаление и выдача динамических правил.
+ * <p>
+ * Вместе с правилом создаётся и удаляется его статистика срабатываний.
  */
 @Service
 @Transactional
 public class DynamicRuleService {
 
     private final DynamicRuleRepository repository;
+    private final RuleStatisticRepository statisticRepository;
     private final DynamicRuleValidator validator;
 
-    public DynamicRuleService(DynamicRuleRepository repository, DynamicRuleValidator validator) {
+    public DynamicRuleService(DynamicRuleRepository repository,
+                              RuleStatisticRepository statisticRepository,
+                              DynamicRuleValidator validator) {
         this.repository = repository;
+        this.statisticRepository = statisticRepository;
         this.validator = validator;
     }
 
     public DynamicRuleResponse create(DynamicRuleRequest request) {
         validator.validate(request);
-        DynamicRule saved = repository.save(toEntity(request));
-        return DynamicRuleResponse.from(saved);
+        DynamicRule rule = repository.save(toEntity(request));
+
+        // правило попадает в статистику сразу, даже если ещё ни разу не срабатывало
+        RuleStatistic statistic = new RuleStatistic();
+        statistic.setRule(rule);
+        statistic.setCount(0L);
+        statisticRepository.save(statistic);
+
+        return DynamicRuleResponse.from(rule);
     }
 
     @Transactional(readOnly = true)
@@ -46,16 +61,23 @@ public class DynamicRuleService {
 
     /**
      * Удаляет правило по его id. Если правила с таким id нет, ищем правило
-     * по product_id: в Т путь удаления описан через продукт.
+     * по product_id: в задании путь удаления описан через продукт.
+     * <p>
+     * Статистика удаляется до правила в той же транзакции, поэтому счётчиков
+     * без правила не остаётся.
      */
     public void delete(UUID idOrProductId) {
         if (repository.existsById(idOrProductId)) {
+            statisticRepository.deleteByRuleId(idOrProductId);
             repository.deleteById(idOrProductId);
             return;
         }
         List<DynamicRule> rules = repository.findByProductId(idOrProductId);
         if (rules.isEmpty()) {
             throw new RuleNotFoundException(idOrProductId);
+        }
+        for (DynamicRule rule : rules) {
+            statisticRepository.deleteByRuleId(rule.getId());
         }
         repository.deleteAll(rules);
     }
