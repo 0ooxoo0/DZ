@@ -5,6 +5,7 @@ import com.starbank.recommendation.dto.RecommendationDto;
 import com.starbank.recommendation.dynamic.entity.DynamicRule;
 import com.starbank.recommendation.dynamic.evaluation.DynamicRuleEvaluator;
 import com.starbank.recommendation.dynamic.repository.DynamicRuleRepository;
+import com.starbank.recommendation.dynamic.service.RuleStatisticService;
 import com.starbank.recommendation.rule.RecommendationRuleSet;
 import org.junit.jupiter.api.Test;
 
@@ -25,6 +26,7 @@ class RecommendationServiceTest {
     private final RecommendationRuleSet secondRuleSet = mock(RecommendationRuleSet.class);
     private final DynamicRuleRepository dynamicRuleRepository = mock(DynamicRuleRepository.class);
     private final DynamicRuleEvaluator dynamicRuleEvaluator = mock(DynamicRuleEvaluator.class);
+    private final RuleStatisticService ruleStatisticService = mock(RuleStatisticService.class);
 
     @Test
     void returnsOnlyMatchedRecommendations() {
@@ -85,7 +87,8 @@ class RecommendationServiceTest {
 
     private RecommendationService service() {
         return new RecommendationService(
-                List.of(firstRuleSet, secondRuleSet), dynamicRuleRepository, dynamicRuleEvaluator);
+                List.of(firstRuleSet, secondRuleSet), dynamicRuleRepository,
+                dynamicRuleEvaluator, ruleStatisticService);
     }
 
     private DynamicRule dynamicRule(UUID productId, String productName) {
