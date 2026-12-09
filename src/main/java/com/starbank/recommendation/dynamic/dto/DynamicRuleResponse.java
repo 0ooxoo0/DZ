@@ -18,6 +18,12 @@ public record DynamicRuleResponse(
         @JsonProperty("product_text") String productText,
         List<DynamicRuleQueryDto> rule) {
 
+    /**
+     * Преобразует сущность в ответ API.
+     *
+     * @param rule Правило из базы
+     * @return Правило для ответа
+     */
     public static DynamicRuleResponse from(DynamicRule rule) {
         List<DynamicRuleQueryDto> queries = rule.getQueries().stream()
                 .map(DynamicRuleResponse::toQueryDto)

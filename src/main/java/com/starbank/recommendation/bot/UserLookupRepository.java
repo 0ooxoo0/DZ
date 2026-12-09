@@ -24,10 +24,22 @@ public class UserLookupRepository {
 
     private final JdbcTemplate jdbcTemplate;
 
+    /**
+     * Создаёт репозиторий поиска пользователей.
+     *
+     * @param jdbcTemplate Шаблон запросов к базе банка
+     */
     public UserLookupRepository(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 
+    /**
+     * Ищет пользователей по имени и фамилии без учёта регистра.
+     *
+     * @param firstName Имя
+     * @param lastName Фамилия
+     * @return Найденные пользователи
+     */
     public List<BankUser> findByFullName(String firstName, String lastName) {
         return jdbcTemplate.query(FIND_BY_FULL_NAME,
                 (rs, rowNum) -> new BankUser(

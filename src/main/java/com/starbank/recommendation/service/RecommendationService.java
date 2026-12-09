@@ -35,6 +35,14 @@ public class RecommendationService {
     private final DynamicRuleEvaluator dynamicRuleEvaluator;
     private final RuleStatisticService ruleStatisticService;
 
+    /**
+     * Создаёт сервис рекомендаций.
+     *
+     * @param ruleSets Статические правила
+     * @param dynamicRuleRepository Репозиторий динамических правил
+     * @param dynamicRuleEvaluator Вычислитель динамических правил
+     * @param ruleStatisticService Сервис статистики срабатываний
+     */
     public RecommendationService(List<RecommendationRuleSet> ruleSets,
                                  DynamicRuleRepository dynamicRuleRepository,
                                  DynamicRuleEvaluator dynamicRuleEvaluator,

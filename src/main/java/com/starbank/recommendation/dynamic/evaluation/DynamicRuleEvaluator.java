@@ -25,10 +25,22 @@ public class DynamicRuleEvaluator {
 
     private final RecommendationRepository repository;
 
+    /**
+     * Создаёт вычислитель правил.
+     *
+     * @param repository Репозиторий запросов к базе знаний
+     */
     public DynamicRuleEvaluator(RecommendationRepository repository) {
         this.repository = repository;
     }
 
+    /**
+     * Проверяет, выполнено ли правило для пользователя.
+     *
+     * @param rule Правило
+     * @param userId Идентификатор пользователя
+     * @return {@code true}, если все запросы правила истинны
+     */
     public boolean matches(DynamicRule rule, UUID userId) {
         for (DynamicRuleQuery query : rule.getQueries()) {
             boolean result = evaluate(query, userId);

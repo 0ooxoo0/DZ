@@ -52,50 +52,62 @@ public class DynamicRuleQuery {
     @Column(name = "argument_value")
     private List<String> arguments = new ArrayList<>();
 
+    /** @return значение поля */
     public UUID getId() {
         return id;
     }
 
+    /** @param value новое значение поля */
     public void setId(UUID id) {
         this.id = id;
     }
 
+    /** @return значение поля */
     public DynamicRule getRule() {
         return rule;
     }
 
+    /** @param value новое значение поля */
     public void setRule(DynamicRule rule) {
         this.rule = rule;
     }
 
+    /** @return значение поля */
     public QueryType getQueryType() {
         return queryType;
     }
 
+    /** @param value новое значение поля */
     public void setQueryType(QueryType queryType) {
         this.queryType = queryType;
     }
 
+    /** @param value новое значение поля */
     public boolean isNegate() {
         return negate;
     }
 
+    /** @param value новое значение поля */
     public void setNegate(boolean negate) {
         this.negate = negate;
     }
 
+    /** @return значение поля */
     public int getQueryOrder() {
         return queryOrder;
     }
 
+    /** @param value новое значение поля */
     public void setQueryOrder(int queryOrder) {
         this.queryOrder = queryOrder;
     }
 
+    /** @return значение поля */
     public List<String> getArguments() {
         return arguments;
     }
 
+    /** @param value новое значение поля */
     public void setArguments(List<String> arguments) {
         this.arguments = arguments;
     }

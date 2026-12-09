@@ -28,6 +28,12 @@ public class RecommendationBotService {
     private final UserLookupRepository userLookupRepository;
     private final RecommendationService recommendationService;
 
+    /**
+     * Создаёт сервис бота.
+     *
+     * @param userLookupRepository Поиск пользователя
+     * @param recommendationService Сервис рекомендаций
+     */
     public RecommendationBotService(UserLookupRepository userLookupRepository,
                                     RecommendationService recommendationService) {
         this.userLookupRepository = userLookupRepository;

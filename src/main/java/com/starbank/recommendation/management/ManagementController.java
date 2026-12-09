@@ -18,6 +18,12 @@ public class ManagementController {
     private final RecommendationRepository recommendationRepository;
     private final ServiceInfoProvider serviceInfoProvider;
 
+    /**
+     * Создаёт контроллер управления.
+     *
+     * @param recommendationRepository Репозиторий с кешами
+     * @param serviceInfoProvider Поставщик метаданных сервиса
+     */
     public ManagementController(RecommendationRepository recommendationRepository,
                                 ServiceInfoProvider serviceInfoProvider) {
         this.recommendationRepository = recommendationRepository;
@@ -35,6 +41,11 @@ public class ManagementController {
     }
 
     @GetMapping("/info")
+    /**
+     * Возвращает имя и версию сервиса.
+     *
+     * @return Метаданные сервиса
+     */
     public ServiceInfo info() {
         return serviceInfoProvider.getServiceInfo();
     }

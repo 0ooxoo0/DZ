@@ -45,11 +45,22 @@ public class SimpleCreditRuleSet implements RecommendationRuleSet {
 
     private final RecommendationRepository repository;
 
+    /**
+     * Создаёт правило с доступом к данным банка.
+     *
+     * @param repository Репозиторий запросов к базе знаний
+     */
     public SimpleCreditRuleSet(RecommendationRepository repository) {
         this.repository = repository;
     }
 
     @Override
+    /**
+     * Проверяет условия правила для пользователя.
+     *
+     * @param userId Идентификатор пользователя
+     * @return Рекомендация, если условия выполнены
+     */
     public Optional<RecommendationDto> check(UUID userId) {
         boolean hasCredit = repository.hasProductOfType(userId, ProductType.CREDIT);
 

@@ -33,6 +33,16 @@ public class RecommendationTelegramBot extends TelegramLongPollingBot {
     private final String botUsername;
     private final String botToken;
 
+    /**
+     * Создаёт бота с настройками прокси.
+     *
+     * @param botService Логика бота
+     * @param botUsername Имя бота в Telegram
+     * @param botToken Токен от BotFather
+     * @param proxyType Тип прокси
+     * @param proxyHost Хост прокси
+     * @param proxyPort Порт прокси
+     */
     public RecommendationTelegramBot(RecommendationBotService botService,
                                      @Value("${telegram.bot.username}") String botUsername,
                                      @Value("${telegram.bot.token}") String botToken,
@@ -70,16 +80,19 @@ public class RecommendationTelegramBot extends TelegramLongPollingBot {
     }
 
     @Override
+    /** {@inheritDoc} */
     public String getBotUsername() {
         return botUsername;
     }
 
     @Override
+    /** {@inheritDoc} */
     public String getBotToken() {
         return botToken;
     }
 
     @Override
+    /** {@inheritDoc} */
     public void onUpdateReceived(Update update) {
         if (!update.hasMessage()) {
             return;

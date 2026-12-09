@@ -21,6 +21,12 @@ public class ApiExceptionHandler {
     }
 
     @ExceptionHandler(RuleValidationException.class)
+    /**
+     * Обрабатывает ошибку валидации правила.
+     *
+     * @param e Исключение валидации
+     * @return Ответ с кодом 400 и текстом ошибки
+     */
     public ResponseEntity<Map<String, String>> handleValidation(RuleValidationException e) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(Map.of("message", e.getMessage()));

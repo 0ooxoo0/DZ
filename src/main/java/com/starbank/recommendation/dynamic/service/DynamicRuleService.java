@@ -31,6 +31,13 @@ public class DynamicRuleService {
     private final RuleStatisticRepository statisticRepository;
     private final DynamicRuleValidator validator;
 
+    /**
+     * Создаёт сервис динамических правил.
+     *
+     * @param repository Репозиторий правил
+     * @param statisticRepository Репозиторий статистики
+     * @param validator Валидатор входных данных
+     */
     public DynamicRuleService(DynamicRuleRepository repository,
                               RuleStatisticRepository statisticRepository,
                               DynamicRuleValidator validator) {
@@ -39,6 +46,12 @@ public class DynamicRuleService {
         this.validator = validator;
     }
 
+    /**
+     * Проверяет и сохраняет новое правило, создавая запись статистики.
+     *
+     * @param request Тело запроса
+     * @return Сохранённое правило
+     */
     public DynamicRuleResponse create(DynamicRuleRequest request) {
         validator.validate(request);
         DynamicRule rule = repository.save(toEntity(request));
@@ -53,6 +66,11 @@ public class DynamicRuleService {
     }
 
     @Transactional(readOnly = true)
+    /**
+     * Возвращает все правила.
+     *
+     * @return Список правил
+     */
     public List<DynamicRuleResponse> findAll() {
         return repository.findAll().stream()
                 .map(DynamicRuleResponse::from)
