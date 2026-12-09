@@ -41,7 +41,6 @@ build/
 tools/
 
 ### Служебные файлы, не относящиеся к проекту ###
-README.md
 .oc-data/
 ru-backup/
 oc-pool.ps1

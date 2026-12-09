@@ -139,8 +139,81 @@ paths:
           description: Правило удалено
         '404':
           description: Правило не найдено
+  /rule/stats:
+    get:
+      summary: Статистика срабатываний всех динамических правил
+      operationId: getRuleStats
+      tags:
+        - rule
+      responses:
+        '200':
+          description: Все правила со счётчиками; правила без срабатываний имеют count = 0
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RuleStats'
+  /management/clear-caches:
+    post:
+      summary: Очистить кеши рекомендаций
+      operationId: clearCaches
+      tags:
+        - management
+      responses:
+        '200':
+          description: Кеши очищены, следующие запросы пойдут в базу
+  /management/info:
+    get:
+      summary: Информация о сервисе
+      operationId: getServiceInfo
+      tags:
+        - management
+      responses:
+        '200':
+          description: Имя и версия сервиса из pom.xml
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceInfo'
 components:
   schemas:
+    RuleStats:
+      type: object
+      required:
+        - stats
+      properties:
+        stats:
+          type: array
+          items:
+            $ref: '#/components/schemas/RuleStatistic'
+    RuleStatistic:
+      type: object
+      required:
+        - rule_id
+        - count
+      properties:
+        rule_id:
+          type: string
+          format: uuid
+          description: Идентификатор правила
+        count:
+          type: string
+          description: Число срабатываний правила
+          example: '3'
+    ServiceInfo:
+      type: object
+      required:
+        - name
+        - version
+      properties:
+        name:
+          type: string
+          description: ArtifactId сервиса из pom.xml
+          example: recommendation-service
+        version:
+          type: string
+          description: Version сервиса из pom.xml
+          example: 0.1.0-SNAPSHOT
+
     RecommendationResponse:
       type: object
       required:
