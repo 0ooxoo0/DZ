@@ -68,6 +68,13 @@ public class RecommendationRepository {
         this.jdbcTemplate = jdbcTemplate;
     }
 
+    /**
+     * Проверяет, есть ли у пользователя хотя бы одна операция по продукту типа.
+     *
+     * @param userId Идентификатор пользователя
+     * @param productType Тип продукта
+     * @return {@code true}, если операция есть
+     */
     public boolean hasProductOfType(UUID userId, ProductType productType) {
         ProductKey key = new ProductKey(userId, productType);
         return productExistenceCache.get(key, k -> {
@@ -77,6 +84,13 @@ public class RecommendationRepository {
         });
     }
 
+    /**
+     * Считает количество операций пользователя по продуктам типа.
+     *
+     * @param userId Идентификатор пользователя
+     * @param productType Тип продукта
+     * @return Количество операций
+     */
     public long countTransactions(UUID userId, ProductType productType) {
         ProductKey key = new ProductKey(userId, productType);
         Long count = transactionCountCache.get(key, k -> jdbcTemplate.queryForObject(
@@ -84,6 +98,14 @@ public class RecommendationRepository {
         return count != null ? count : 0L;
     }
 
+    /**
+     * Считает сумму операций заданного вида по продуктам типа.
+     *
+     * @param userId Идентификатор пользователя
+     * @param productType Тип продукта
+     * @param transactionType Тип операции
+     * @return Сумма операций
+     */
     public BigDecimal sumByProductTypeAndTransactionType(UUID userId,
                                                          ProductType productType,
                                                          TransactionType transactionType) {

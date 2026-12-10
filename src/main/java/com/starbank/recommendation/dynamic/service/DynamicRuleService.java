@@ -6,11 +6,9 @@ import com.starbank.recommendation.dynamic.dto.DynamicRuleRequest;
 import com.starbank.recommendation.dynamic.dto.DynamicRuleResponse;
 import com.starbank.recommendation.dynamic.entity.DynamicRule;
 import com.starbank.recommendation.dynamic.entity.DynamicRuleQuery;
-import com.starbank.recommendation.dynamic.entity.RuleStatistic;
 import com.starbank.recommendation.dynamic.exception.RuleNotFoundException;
 import com.starbank.recommendation.dynamic.query.QueryType;
 import com.starbank.recommendation.dynamic.repository.DynamicRuleRepository;
-import com.starbank.recommendation.dynamic.repository.RuleStatisticRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,30 +26,45 @@ import java.util.UUID;
 public class DynamicRuleService {
 
     private final DynamicRuleRepository repository;
-    private final RuleStatisticRepository statisticRepository;
+    private final RuleStatisticService ruleStatisticService;
     private final DynamicRuleValidator validator;
 
+    /**
+     * Создаёт сервис динамических правил.
+     *
+     * @param repository Репозиторий правил
+     * @param ruleStatisticService Сервис статистики срабатываний
+     * @param validator Валидатор входных данных
+     */
     public DynamicRuleService(DynamicRuleRepository repository,
-                              RuleStatisticRepository statisticRepository,
+                              RuleStatisticService ruleStatisticService,
                               DynamicRuleValidator validator) {
         this.repository = repository;
-        this.statisticRepository = statisticRepository;
+        this.ruleStatisticService = ruleStatisticService;
         this.validator = validator;
     }
 
+    /**
+     * Проверяет и сохраняет новое правило, создавая запись статистики.
+     *
+     * @param request Тело запроса
+     * @return Сохранённое правило
+     */
     public DynamicRuleResponse create(DynamicRuleRequest request) {
         validator.validate(request);
         DynamicRule rule = repository.save(toEntity(request));
 
-        // правило попадает в статистику сразу, даже если ещё ни разу не срабатывало
-        RuleStatistic statistic = new RuleStatistic();
-        statistic.setRule(rule);
-        statistic.setCount(0L);
-        statisticRepository.save(statistic);
+        // правило сразу попадает в статистику, даже если ещё ни разу не срабатывало
+        ruleStatisticService.registerRule(rule);
 
         return DynamicRuleResponse.from(rule);
     }
 
+    /**
+     * Возвращает все правила.
+     *
+     * @return Список правил
+     */
     @Transactional(readOnly = true)
     public List<DynamicRuleResponse> findAll() {
         return repository.findAll().stream()
@@ -68,7 +81,7 @@ public class DynamicRuleService {
      */
     public void delete(UUID idOrProductId) {
         if (repository.existsById(idOrProductId)) {
-            statisticRepository.deleteByRuleId(idOrProductId);
+            ruleStatisticService.deleteByRuleId(idOrProductId);
             repository.deleteById(idOrProductId);
             return;
         }
@@ -77,7 +90,7 @@ public class DynamicRuleService {
             throw new RuleNotFoundException(idOrProductId);
         }
         for (DynamicRule rule : rules) {
-            statisticRepository.deleteByRuleId(rule.getId());
+            ruleStatisticService.deleteByRuleId(rule.getId());
         }
         repository.deleteAll(rules);
     }

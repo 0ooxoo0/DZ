@@ -23,6 +23,13 @@ public enum ComparisonOperator {
         this.symbol = symbol;
     }
 
+    /**
+     * Сравнивает два значения выбранным оператором.
+     *
+     * @param left Левая часть
+     * @param right Правая часть
+     * @return Результат сравнения
+     */
     public boolean test(BigDecimal left, BigDecimal right) {
         int result = left.compareTo(right);
         return switch (this) {
@@ -34,6 +41,12 @@ public enum ComparisonOperator {
         };
     }
 
+    /**
+     * Находит оператор по символьному обозначению.
+     *
+     * @param symbol Символ оператора
+     * @return Оператор сравнения
+     */
     public static ComparisonOperator fromSymbol(String symbol) {
         return Arrays.stream(values())
                 .filter(operator -> operator.symbol.equals(symbol))

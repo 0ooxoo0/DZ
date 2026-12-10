@@ -29,13 +29,23 @@ public class RuleStatisticService {
     private final RuleStatisticRepository statisticRepository;
     private final DynamicRuleRepository ruleRepository;
 
+    /**
+     * Создаёт сервис статистики.
+     *
+     * @param statisticRepository Репозиторий статистики
+     * @param ruleRepository Репозиторий правил
+     */
     public RuleStatisticService(RuleStatisticRepository statisticRepository,
                                 DynamicRuleRepository ruleRepository) {
         this.statisticRepository = statisticRepository;
         this.ruleRepository = ruleRepository;
     }
 
-    /** Создаёт запись статистики с нулевым счётчиком при сохранении правила. */
+    /**
+     * Создаёт запись статистики с нулевым счётчиком.
+     *
+     * @param rule Правило
+     */
     public void registerRule(DynamicRule rule) {
         RuleStatistic statistic = new RuleStatistic();
         statistic.setRule(rule);
@@ -70,6 +80,11 @@ public class RuleStatisticService {
         }
     }
 
+    /**
+     * Удаляет статистику правила.
+     *
+     * @param ruleId Идентификатор правила
+     */
     @Transactional
     public void deleteByRuleId(UUID ruleId) {
         statisticRepository.deleteByRuleId(ruleId);

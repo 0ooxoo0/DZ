@@ -26,10 +26,18 @@ public class TelegramBotConfiguration {
 
     private final RecommendationTelegramBot bot;
 
+    /**
+     * Создаёт конфигурацию бота.
+     *
+     * @param bot Бот
+     */
     public TelegramBotConfiguration(RecommendationTelegramBot bot) {
         this.bot = bot;
     }
 
+    /**
+     * Регистрирует бота в Telegram после старта приложения.
+     */
     @EventListener(ApplicationReadyEvent.class)
     public void registerBot() {
         try {

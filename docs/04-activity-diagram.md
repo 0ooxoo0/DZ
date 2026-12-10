@@ -1,53 +1,75 @@
-# Диаграмма поведения
+# Диаграмма деятельности
 
-Алгоритм получения рекомендаций:
+Алгоритм выдачи рекомендаций с учётом статических и динамических правил.
 
 ```mermaid
 flowchart TD
-    Start([GET /recommendation/user_id]) --> Parse{user_id является UUID?}
-    Parse -->|нет| Bad[400 Bad Request]
-    Parse -->|да| Fixed[Проверить фиксированные правила]
-    Fixed --> Load[Загрузить динамические правила из второй базы]
-    Load --> Each{Есть ещё правило?}
-    Each -->|нет| Build[Собрать ответ]
-    Each -->|да| Query{Есть ещё запрос в правиле?}
-    Query -->|нет| Match[Правило выполнено, добавить продукт]
-    Query -->|да| Eval[Выполнить запрос]
-    Eval --> Negate{negate равен true?}
-    Negate -->|да| Invert[Инвертировать результат]
-    Negate -->|нет| Check{Результат true?}
+    Start(["Запрос рекомендаций<br/>user_id"]) --> Parse{"Идентификатор<br/>корректен?"}
+    Parse -->|"нет"| Bad(["400 Bad Request"])
+    Parse -->|"да"| Static["Проверить статические правила<br/>Invest 500 / Top Saving / ростой кредит"]
+
+    Static --> StaticLoop{"Для каждого<br/>RecommendationRuleSet"}
+    StaticLoop -->|"Правило выполнено"| AddStatic["Добавить продукт в результат"]
+    StaticLoop -->|"Не выполнено"| NextStatic["Следующее правило"]
+    AddStatic --> NextStatic
+    NextStatic -->|"Все проверены"| Load["Загрузить динамические правила<br/>из PostgreSQL"]
+    NextStatic --> StaticLoop
+
+    Load --> DynLoop{"Есть ещё<br/>правило?"}
+    DynLoop -->|"нет"| Dedup["Убрать дубли<br/>по product_id"]
+    DynLoop -->|"да"| QLoop{"Есть ещё запрос<br/>в правиле?"}
+
+    QLoop -->|"нет"| Matched["Правило выполнено"]
+    QLoop -->|"да"| Eval["Выполнить запрос"]
+
+    Eval --> QType{"Тип запроса"}
+    QType -->|"USER_OF"| Q1["Есть транзакции<br/>по продукту типа X"]
+    QType -->|"ACTIVE_USER_OF"| Q2["Транзакций<br/>не меньше 5"]
+    QType -->|"TRANSACTION_SUM_COMPARE"| Q3["Сумма операций<br/>сравнивается с константой"]
+    QType -->|"DEPOSIT_WITHDRAW"| Q4["Пополнения<br/>сравниваются с тратами"]
+
+    Q1 --> Neg{"negate?"}
+    Q2 --> Neg
+    Q3 --> Neg
+    Q4 --> Neg
+    Neg -->|"да"| Invert["Инвертировать результат"]
+    Neg -->|"нет"| Check{"Результат<br/>true?"}
     Invert --> Check
-    Check -->|нет| Next[Правило не выполнено]
-    Check -->|да| Query
-    Next --> Each
-    Match --> Each
-    Build --> End([200 OK, recommendations])
+    Check -->|"нет"| NextRule["Правило не выполнено"]
+    Check -->|"да"| QLoop
+    NextRule --> DynLoop
+
+    Matched --> Inc["Увеличить счётчик<br/>срабатываний правила"]
+    Inc --> AddDyn["Добавить продукт в результат"]
+    AddDyn --> DynLoop
+
+    Dedup --> Resp(["200 OK<br/>список рекомендаций"])
 ```
 
-Проверка одного запроса динамического правила:
+## Ветвления, которые важно учесть
 
-```mermaid
-flowchart LR
-    Q[query + arguments] --> Type{Тип запроса}
-    Type -->|USER_OF| U[COUNT Транзакций по продукту типа X больше 0]
-    Type -->|ACTIVE_USER_OF| A[COUNT Транзакций по продукту типа X не меньше 5]
-    Type -->|TRANSACTION_SUM_COMPARE| S[SUM По типу продукта X и типу операции Y]
-    Type -->|TRANSACTION_SUM_COMPARE_DEPOSIT_WITHDRAW| D[SUM DEPOSIT И SUM WITHDRAW По типу X]
-    S --> Cmp[Сравнить с константой C]
-    D --> Cmp2[Сравнить две суммы]
-    U --> N[Применить negate]
-    A --> N
-    Cmp --> N
-    Cmp2 --> N
-```
+| Ситуация | Поведение |
+|---|---|
+| Ни одно правило не выполнено | `200 OK`, пустой массив `recommendations` |
+| Статическое и динамическое правило дали один продукт | Продукт попадает в ответ один раз |
+| Правило выполнено, но такой продукт уже есть | Счётчик всё равно увеличивается, дубль не добавляется |
+| У правила несколько запросов | Правило выполнено, только если все запросы истинны |
+| У запроса `negate = true` | Результат проверки инвертируется |
 
-Алгоритм создания динамического правила:
+## Работа телеграм-бота
 
 ```mermaid
 flowchart TD
-    Start([POST /rule]) --> Validate{Тело корректно?}
-    Validate -->|нет| Bad[400 Bad Request]
-    Validate -->|да| Entity[Собрать DynamicRule с запросами]
-    Entity --> Save[Сохранить во вторую базу]
-    Save --> Ok([200 OK, Правило с id])
+    M(["Сообщение в Telegram"]) --> Cmd{"Команда?"}
+    Cmd -->|"/start или /help"| Help["Приветствие и справка"]
+    Cmd -->|"/recommend мя амилия"| Find["Найти клиента по имени"]
+    Cmd -->|"другое"| Help
+    Find --> Count{"Сколько найдено?"}
+    Count -->|"ровно один"| Rec["Запросить рекомендации"]
+    Count -->|"ноль"| NF["Ользователь не найден"]
+    Count -->|"больше одного"| NF
+    Rec --> Answer["Дравствуйте мя амилия<br/>овые продукты для вас:<br/>- продукт"]
+    Help --> Send(["Отправить ответ"])
+    NF --> Send
+    Answer --> Send
 ```

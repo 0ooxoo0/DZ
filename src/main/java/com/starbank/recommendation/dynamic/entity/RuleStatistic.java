@@ -35,26 +35,32 @@ public class RuleStatistic {
     @Column(name = "trigger_count", nullable = false)
     private long count;
 
+    /** @return значение поля */
     public UUID getId() {
         return id;
     }
 
+    /** @param value новое значение поля */
     public void setId(UUID id) {
         this.id = id;
     }
 
+    /** @return значение поля */
     public DynamicRule getRule() {
         return rule;
     }
 
+    /** @param value новое значение поля */
     public void setRule(DynamicRule rule) {
         this.rule = rule;
     }
 
+    /** @return значение поля */
     public long getCount() {
         return count;
     }
 
+    /** @param value новое значение поля */
     public void setCount(long count) {
         this.count = count;
     }

@@ -1,139 +1,99 @@
-# Архитектура
+# Архитектура приложения
 
 ## 1. Диаграмма компонентов
 
 ```mermaid
-flowchart LR
-    Client["Сотрудник банка<br/>(клиент REST API)"]
+flowchart TB
+    Manager(("Менеджер"))
+    User(("Пользователь"))
+    ExtSys(("Внешняя система"))
+    Telegram[/"Telegram Bot API"/]
 
-    subgraph App["recommendation-service (Spring Boot)"]
-        Controller["RecommendationController<br/>&lt;&lt;RestController&gt;&gt;"]
-        RuleController["RuleController<br/>&lt;&lt;RestController&gt;&gt;"]
-        Service["RecommendationService<br/>&lt;&lt;Service&gt;&gt;"]
-        RuleService["DynamicRuleService<br/>&lt;&lt;Service&gt;&gt;"]
-        Rules["RecommendationRuleSet<br/>&lt;&lt;interface&gt;&gt;<br/>Invest500RuleSet, TopSavingRuleSet,<br/>SimpleCreditRuleSet"]
-        Evaluator["DynamicRuleEvaluator<br/>&lt;&lt;Component&gt;&gt;"]
-        Repo["RecommendationRepository<br/>&lt;&lt;Repository&gt;&gt;"]
-        RuleRepo["DynamicRuleRepository<br/>&lt;&lt;JpaRepository&gt;&gt;"]
-        Jdbc["JdbcTemplate"]
-        Jpa["JPA / Hibernate"]
+    subgraph App["Recommendation Service (Spring Boot)"]
+        RC["RecommendationController"]
+        RuleC["RuleController"]
+        MgmtC["ManagementController"]
+        Bot["RecommendationTelegramBot"]
+
+        RS["RecommendationService"]
+        DRS["DynamicRuleService"]
+        Stats["RuleStatisticService"]
+        Eval["DynamicRuleEvaluator"]
+        BotSvc["RecommendationBotService"]
+
+        RuleSets["RecommendationRuleSet<br/>Invest500 / TopSaving / SimpleCredit"]
+        Repo["RecommendationRepository<br/>+ Caffeine"]
+        RuleRepo["DynamicRuleRepository"]
+        StatRepo["RuleStatisticRepository"]
+        UserRepo["UserLookupRepository"]
+        InfoProv["ServiceInfoProvider"]
     end
 
-    BankDB[("H2<br/>transaction.mv.db<br/>READ_ONLY")]
+    BankDB[("H2<br/>transaction.mv.db<br/>read-only")]
     RulesDB[("PostgreSQL<br/>dynamic rules")]
 
-    Client -->|"GET /recommendation/{user_id}"| Controller
-    Client -->|"POST /rule, GET /rule, DELETE /rule/{id}"| RuleController
-    Controller --> Service
-    RuleController --> RuleService
-    Service --> Rules
-    Service --> Evaluator
-    Service --> RuleRepo
-    RuleService --> RuleRepo
-    Rules --> Repo
-    Evaluator --> Repo
-    Repo --> Jdbc
-    Jdbc --> BankDB
-    RuleRepo --> Jpa
-    Jpa --> RulesDB
+    Manager -->|"POST/GET/DELETE /rule<br/>GET /rule/stats"| RuleC
+    User -->|"GET /recommendation/{user_id}"| RC
+    User -->|"сообщения"| Telegram
+    Telegram -->|"long polling"| Bot
+    ExtSys -->|"GET /management/info<br/>POST /management/clear-caches"| MgmtC
+
+    RC --> RS
+    RuleC --> DRS
+    RuleC --> Stats
+    MgmtC --> InfoProv
+    MgmtC --> Repo
+    Bot --> BotSvc
+    BotSvc --> UserRepo
+    BotSvc --> RS
+
+    RS --> RuleSets
+    RS --> Eval
+    RS --> RuleRepo
+    RS --> Stats
+    RuleSets --> Repo
+    Eval --> Repo
+    DRS --> RuleRepo
+    DRS --> StatRepo
+    Stats --> StatRepo
+    InfoProv -->|"build-info"| InfoProv
+
+    Repo -->|"JDBC"| BankDB
+    UserRepo -->|"JDBC"| BankDB
+    RuleRepo -->|"JPA"| RulesDB
+    StatRepo -->|"JPA"| RulesDB
 ```
 
-| Компонент | Ответственность |
-|---|---|
-| `RecommendationController` | Приём HTTP-запроса рекомендаций, разбор `user_id`, формирование ответа |
-| `RuleController` | REST API динамических правил |
-| `RecommendationService` | Опрос фиксированных и динамических правил, сбор уникальных рекомендаций |
-| `DynamicRuleService` | Сохранение, удаление и выдача правил, проверка входных данных |
-| `RecommendationRuleSet` | Контракт фиксированного набора правил одной рекомендации |
-| `DynamicRuleEvaluator` | Проверка запросов динамического правила для пользователя |
-| `RecommendationRepository` | SQL к основной базе через `JdbcTemplate` и кеши Caffeine |
-| `DynamicRuleRepository` | JPA-репозиторий второй базы |
-| `DataSourceConfig` | Две базы, `@Primary` для основной, JPA и Liquibase для второй |
+## 2. Внешние системы
 
-## 2. Диаграмма классов
+| Система | Направление | Назначение |
+|---|---|---|
+| H2 `transaction.mv.db` | Исходящий вызов из приложения | Данные о клиентах, продуктах и транзакциях, только чтение |
+| PostgreSQL | Исходящий вызов из приложения | Хранение динамических правил и статистики, чтение и запись |
+| Telegram Bot API | Исходящий вызов из приложения | Получение сообщений и отправка ответов |
+| Клиенты REST | Входящий вызов | Менеджер, пользователь, внешняя система |
 
-```mermaid
-classDiagram
-    class RecommendationController {
-        -RecommendationService recommendationService
-        +getRecommendations(String userId) RecommendationResponse
-    }
+## 3. Слои и ответственность
 
-    class RecommendationService {
-        -ListRecommendationRuleSet ruleSets
-        -DynamicRuleRepository dynamicRuleRepository
-        -DynamicRuleEvaluator dynamicRuleEvaluator
-        +getRecommendations(UUID userId) ListRecommendationDto
-    }
+| Слой | Классы | Что делает |
+|---|---|---|
+| Контроллеры | `RecommendationController`, `RuleController`, `ManagementController` | Принимают HTTP-запросы, валидируют вход, отдают ответы |
+| Сервисы | `RecommendationService`, `DynamicRuleService`, `RuleStatisticService`, `RecommendationBotService` | Бизнес-логика |
+| Правила | `RecommendationRuleSet` и три реализации | Статические правила из первого Т |
+| Вычисление правил | `DynamicRuleEvaluator` | Проверка динамических правил |
+| Доступ к данным | `RecommendationRepository`, `UserLookupRepository`, `DynamicRuleRepository`, `RuleStatisticRepository` | Работа с двумя базами |
+| Инфраструктура | `DataSourceConfig`, `TelegramBotConfiguration`, `ApiExceptionHandler`, `ServiceInfoProvider` | Две базы, бот, ошибки, метаданные |
 
-    class DynamicRuleEvaluator {
-        +matches(DynamicRule rule, UUID userId) boolean
-    }
+## 4. Как добавить новое статическое правило
 
-    class DynamicRule {
-        -UUID id
-        -String productName
-        -UUID productId
-        -String productText
-        -ListDynamicRuleQuery queries
-    }
+1. Создать класс в пакете `rule`, реализующий `RecommendationRuleSet`.
+2. Пометить его `@Component`.
+3. В методе `check` вернуть `Optional.of(dto)`, если правило выполнено, иначе `Optional.empty()`.
+4. Сервис подхватит бин автоматически, править `RecommendationService` не нужно.
 
-    class DynamicRuleQuery {
-        -QueryType queryType
-        -boolean negate
-        -ListString arguments
-    }
+## 5. Как добавить новый тип запроса динамического правила
 
-    class RecommendationRepository {
-        +hasProductOfType(UUID, ProductType) boolean
-        +countTransactions(UUID, ProductType) long
-        +sumByProductTypeAndTransactionType(UUID, ProductType, TransactionType) BigDecimal
-    }
-
-    RecommendationController --> RecommendationService
-    RecommendationService --> RecommendationRuleSet
-    RecommendationService --> DynamicRuleEvaluator
-    RecommendationService --> DynamicRuleRepository
-    DynamicRuleEvaluator --> RecommendationRepository
-    DynamicRuleRepository --> DynamicRule
-    DynamicRule --> "1..*" DynamicRuleQuery
-    RecommendationRuleSet <|.. Invest500RuleSet
-    RecommendationRuleSet <|.. TopSavingRuleSet
-    RecommendationRuleSet <|.. SimpleCreditRuleSet
-```
-
-## 3. Схема данных второй базы
-
-```mermaid
-erDiagram
-    DYNAMIC_RULE ||--o{ DYNAMIC_RULE_QUERY : "Содержит"
-    DYNAMIC_RULE_QUERY ||--o{ DYNAMIC_RULE_QUERY_ARGUMENT : "Аргументы"
-
-    DYNAMIC_RULE {
-        UUID id PK
-        VARCHAR product_name
-        UUID product_id
-        TEXT product_text
-    }
-    DYNAMIC_RULE_QUERY {
-        UUID id PK
-        UUID rule_id FK
-        VARCHAR query_type
-        BOOLEAN negate
-        INT query_order
-    }
-    DYNAMIC_RULE_QUERY_ARGUMENT {
-        UUID query_id FK
-        INT argument_order
-        VARCHAR argument_value
-    }
-```
-
-Схема создаётся Liquibase при старте приложения. Основная база банка не меняется.
-
-## 4. Обработка запроса рекомендаций
-
-1. `RecommendationService` проверяет три фиксированных набора правил.
-2. Загружает все динамические правила из второй базы.
-3. Для каждого правила `DynamicRuleEvaluator` выполняет все запросы; результаты объединяются через «».
-4. Продукты подошедших правил добавляются в ответ; дубли по `product_id` устраняются.
+1. Добавить значение в `QueryType`.
+2. Описать проверку аргументов в `DynamicRuleValidator`.
+3. Добавить ветку в `DynamicRuleEvaluator.evaluate`.
+4. Добавить тест в `DynamicRuleEvaluatorTest`.

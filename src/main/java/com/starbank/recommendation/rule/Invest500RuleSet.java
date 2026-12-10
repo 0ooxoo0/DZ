@@ -33,10 +33,21 @@ public class Invest500RuleSet implements RecommendationRuleSet {
 
     private final RecommendationRepository repository;
 
+    /**
+     * Создаёт правило с доступом к данным банка.
+     *
+     * @param repository Репозиторий запросов к базе знаний
+     */
     public Invest500RuleSet(RecommendationRepository repository) {
         this.repository = repository;
     }
 
+    /**
+     * Проверяет условия правила для пользователя.
+     *
+     * @param userId Идентификатор пользователя
+     * @return Рекомендация, если условия выполнены
+     */
     @Override
     public Optional<RecommendationDto> check(UUID userId) {
         boolean hasDebit = repository.hasProductOfType(userId, ProductType.DEBIT);

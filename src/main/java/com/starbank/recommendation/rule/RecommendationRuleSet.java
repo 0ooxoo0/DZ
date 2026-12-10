@@ -6,12 +6,18 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Набор правил одной рекомендации. Реализации помечены {@code @Component} — сервис получает их списком.
+ * Контракт статического правила рекомендации.
+ * <p>
+ * Каждая реализация — отдельный бин {@code @Component}. Сервис собирает все бины
+ * автоматически, поэтому новое правило добавляется без правки {@code RecommendationService}.
  */
 public interface RecommendationRuleSet {
 
     /**
-     * @return рекомендованный продукт, если пользователь удовлетворяет всем правилам набора, иначе {@link Optional#empty()}
+     * Проверяет правило для пользователя.
+     *
+     * @param userId Идентификатор пользователя
+     * @return Рекомендация, если правило выполнено, иначе {@link Optional#empty()}
      */
     Optional<RecommendationDto> check(UUID userId);
 }

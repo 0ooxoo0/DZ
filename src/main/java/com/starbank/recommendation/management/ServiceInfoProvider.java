@@ -27,6 +27,13 @@ public class ServiceInfoProvider {
     private final String fallbackName;
     private final String fallbackVersion;
 
+    /**
+     * Создаёт поставщика метаданных.
+     *
+     * @param buildProperties Свойства сборки, если доступны
+     * @param fallbackName Имя по умолчанию
+     * @param fallbackVersion Версия по умолчанию
+     */
     public ServiceInfoProvider(ObjectProvider<BuildProperties> buildProperties,
                                @Value("${spring.application.name:recommendation-service}") String fallbackName,
                                @Value("${info.app.version:unknown}") String fallbackVersion) {
@@ -35,6 +42,11 @@ public class ServiceInfoProvider {
         this.fallbackVersion = fallbackVersion;
     }
 
+    /**
+     * Возвращает метаданные сервиса из build-info или pom.properties.
+     *
+     * @return Имя и версия сервиса
+     */
     public ServiceInfo getServiceInfo() {
         if (buildProperties != null) {
             return new ServiceInfo(buildProperties.getArtifact(), buildProperties.getVersion());

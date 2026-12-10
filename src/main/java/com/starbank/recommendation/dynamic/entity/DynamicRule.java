@@ -39,42 +39,52 @@ public class DynamicRule {
     @OrderBy("queryOrder ASC")
     private List<DynamicRuleQuery> queries = new ArrayList<>();
 
+    /** @return значение поля */
     public UUID getId() {
         return id;
     }
 
+    /** @param value новое значение поля */
     public void setId(UUID id) {
         this.id = id;
     }
 
+    /** @return значение поля */
     public String getProductName() {
         return productName;
     }
 
+    /** @param value новое значение поля */
     public void setProductName(String productName) {
         this.productName = productName;
     }
 
+    /** @return значение поля */
     public UUID getProductId() {
         return productId;
     }
 
+    /** @param value новое значение поля */
     public void setProductId(UUID productId) {
         this.productId = productId;
     }
 
+    /** @return значение поля */
     public String getProductText() {
         return productText;
     }
 
+    /** @param value новое значение поля */
     public void setProductText(String productText) {
         this.productText = productText;
     }
 
+    /** @return значение поля */
     public List<DynamicRuleQuery> getQueries() {
         return queries;
     }
 
+    /** @param value новое значение поля */
     public void setQueries(List<DynamicRuleQuery> queries) {
         this.queries = queries;
     }
