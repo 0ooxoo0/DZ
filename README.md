@@ -21,6 +21,10 @@
 | Инструкция по развёртыванию | [docs/06-deployment.md](docs/06-deployment.md) |
 | Git-процесс | [docs/07-git-workflow.md](docs/07-git-workflow.md) |
 
+## Вики
+
+Полная документация также собрана в вики: https://github.com/0ooxoo0/DZ/wiki
+
 ## Быстрый старт
 
 ```bash
@@ -56,7 +60,7 @@ src/main/java/com/starbank/recommendation
 ├── dynamic      динамические правила: entity, repository, service, controller, evaluation
 ├── management   /management/info и /management/clear-caches
 ├── repository   JdbcTemplate и кеши Caffeine
-├── rule         статические правила Invest 500, Top Saving, ростой кредит
+├── rule         статические правила Invest 500, Top Saving, Простой кредит
 └── service      сбор рекомендаций
 ```
 
