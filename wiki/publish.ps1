@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Публикует страницы из папки wiki/ в GitHub Wiki проекта.
 .DESCRIPTION
