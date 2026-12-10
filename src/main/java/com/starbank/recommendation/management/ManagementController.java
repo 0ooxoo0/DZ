@@ -40,12 +40,12 @@ public class ManagementController {
         return ResponseEntity.ok().build();
     }
 
-    @GetMapping("/info")
     /**
      * Возвращает имя и версию сервиса.
      *
      * @return Метаданные сервиса
      */
+    @GetMapping("/info")
     public ServiceInfo info() {
         return serviceInfoProvider.getServiceInfo();
     }

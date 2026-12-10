@@ -41,7 +41,6 @@ public class RuleStatisticService {
         this.ruleRepository = ruleRepository;
     }
 
-    /** Создаёт запись статистики с нулевым счётчиком при сохранении правила. */
     /**
      * Создаёт запись статистики с нулевым счётчиком.
      *
@@ -81,12 +80,12 @@ public class RuleStatisticService {
         }
     }
 
-    @Transactional
     /**
      * Удаляет статистику правила.
      *
      * @param ruleId Идентификатор правила
      */
+    @Transactional
     public void deleteByRuleId(UUID ruleId) {
         statisticRepository.deleteByRuleId(ruleId);
     }

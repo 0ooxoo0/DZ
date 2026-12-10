@@ -91,29 +91,26 @@ public class DataSourceConfig {
         return factory;
     }
 
-    @Primary
-    @Bean(name = "transactionManager")
     /**
      * Менеджер транзакций второй базы.
      *
      * @param entityManagerFactory Фабрика сущностей правил
      * @return Менеджер транзакций
      */
+    @Primary
+    @Bean(name = "transactionManager")
     public PlatformTransactionManager transactionManager(
             @Qualifier("entityManagerFactory") EntityManagerFactory entityManagerFactory) {
         return new JpaTransactionManager(entityManagerFactory);
     }
 
     /**
-     * Схему второй базы создаёт и обновляет только Liquibase.
-     */
-    @Bean
-    /**
      * Настраивает Liquibase на вторую базу.
      *
      * @param rulesDataSource Источник данных правил
      * @return Боб миграций
      */
+    @Bean
     public SpringLiquibase liquibase(@Qualifier("rulesDataSource") DataSource rulesDataSource) {
         SpringLiquibase liquibase = new SpringLiquibase();
         liquibase.setDataSource(rulesDataSource);

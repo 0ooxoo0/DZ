@@ -53,13 +53,13 @@ public class TopSavingRuleSet implements RecommendationRuleSet {
         this.repository = repository;
     }
 
-    @Override
     /**
      * Проверяет условия правила для пользователя.
      *
      * @param userId Идентификатор пользователя
      * @return Рекомендация, если условия выполнены
      */
+    @Override
     public Optional<RecommendationDto> check(UUID userId) {
         boolean hasDebit = repository.hasProductOfType(userId, ProductType.DEBIT);
 

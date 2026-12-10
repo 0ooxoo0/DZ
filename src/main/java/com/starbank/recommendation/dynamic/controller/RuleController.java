@@ -39,23 +39,23 @@ public class RuleController {
         this.statisticService = statisticService;
     }
 
-    @PostMapping
     /**
      * Создаёт динамическое правило.
      *
      * @param request Тело запроса
      * @return Сохранённое правило с присвоенным идентификатором
      */
+    @PostMapping
     public ResponseEntity<DynamicRuleResponse> create(@RequestBody DynamicRuleRequest request) {
         return ResponseEntity.ok(ruleService.create(request));
     }
 
-    @GetMapping
     /**
      * Возвращает все динамические правила.
      *
      * @return Список правил в поле {@code data}
      */
+    @GetMapping
     public DynamicRuleListResponse findAll() {
         return new DynamicRuleListResponse(ruleService.findAll());
     }
@@ -69,13 +69,13 @@ public class RuleController {
         return statisticService.getStatistics();
     }
 
-    @DeleteMapping("/{id}")
     /**
      * Удаляет правило по идентификатору.
      *
      * @param id Идентификатор правила или продукта
      * @return Ответ без содержимого
      */
+    @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable UUID id) {
         ruleService.delete(id);
         return ResponseEntity.noContent().build();

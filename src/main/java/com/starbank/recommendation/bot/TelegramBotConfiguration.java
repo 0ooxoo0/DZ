@@ -35,10 +35,10 @@ public class TelegramBotConfiguration {
         this.bot = bot;
     }
 
-    @EventListener(ApplicationReadyEvent.class)
     /**
      * Регистрирует бота в Telegram после старта приложения.
      */
+    @EventListener(ApplicationReadyEvent.class)
     public void registerBot() {
         try {
             TelegramBotsApi botsApi = new TelegramBotsApi(DefaultBotSession.class);
